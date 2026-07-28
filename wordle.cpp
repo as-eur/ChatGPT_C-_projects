@@ -12,15 +12,13 @@
 #include <ctime>
 #include <utility>
 
-#define ATTEMPT 5;
-
 int main(int argc, char const *argv[]) {
 
     // initialize with a seed
     std::srand(static_cast<unsigned>(std::time(nullptr)));
 
     std::vector<std::string> dict;
-    std::ifstream input("/usr/share/dict/words");
+    std::ifstream input("./words");
 
     for (std::string line; std::getline(input, line); ) {
         if (line.length() == 5) {
@@ -37,46 +35,60 @@ int main(int argc, char const *argv[]) {
 
     std::cout << "Game is ready:\n";
 
-    for (int i = 0; i < ATTEMPT; i++) {
+    for (int i = 0; i < 5; i++) {
 
         std::string guess = "";
         std::cout << "_ _ _ _ _\n";
+        bool isValid = false;
 
-        while (guess.size() != 5) {
-            std::cout << "Please only input an existing 5-letters word: \n";
+        while (guess.size() != 5 && !isValid) {
             std::cin >> guess;
 
-	    //make sure that the guess is a valid word
-	}
-
-	// fix the uppercase letter problem
+            if (guess.size() != 5) {
+                std::cout << "Please make sure that you enter an existing 5-letter word: \n";
+                continue;
+            } else {
+                // we asume that dict is alphatically ordered
+                isValid = std::binary_search(dict.begin(), dict.end(), guess);
+            }
+	    }
 
         if (guess == wordToBeGuessed) {
             std::cout << "Well done !\n";
             break;
         } else {
-            std::pair<std::vector<auto>, std::vector<int>> occGuess = make_pair({}, {});
-            std::unordered_map<auto, int> occ2BGuessed = {};
 
-	    for (int j = 0; j < 5; j++) {
+            std::string result;
+            std::vector<int> matchedPos, leftPos;
+            std::vector<std::string> res = {"a", "a", "a", "a", "a"};
 
-	std::vector<char> cG, c2BG;
-	std::vector<int> oG, o2BG;
-	std::pair<auto> dG = std::make_pair(cG, oG);
-	std::pair<auto> d2BG = std::make_pair(c2BG, o2BG);
-
-
-
-		if (guess[j] == wordToBeGuessed[j]) {
-                    std::cout << "\033[1;32m" << guess[j] << "\033[0m";
-                } else if (wordToBeGuessed.find(guess[j]) != std::string::npos && wordToBeGuessed.find(guess[j]) >= j) {
-                    std::cout << "\033[1;33m" << guess[j] << "\033[0m";
-                } else {
-                    std::cout << "\033[1;30m" << guess[j] << "\033[0m";
+            for (int j = 0; j < 5; j++) {
+                if (guess[j] == wordToBeGuessed[j]) {
+                    matchedPos.push_back(j);
+                    res[i] = (std::string)"\033[1;32m" + guess[j] + (std::string)"\033[0m"; // review the casting if needed
                 }
-
-                if (j == 4) std::cout << "\n";
+                else {
+                    leftPos.push_back(j);
+                }
             }
+                        
+            for (int j:leftPos) {
+                for (int k:leftPos) {
+                    if (guess[j] == wordToBeGuessed[k] && std::find(matchedPos.begin(), matchedPos.end(), k) == matchedPos.end()) {
+                        matchedPos.push_back(k);
+                        res[j] = (std::string)"\033[1;33m" + guess[j] + (std::string)"\033[0m";
+                    }
+                }
+                if (res[j] == "a") {
+                    res[j] = (std::string)"\033[1;30m" + guess[j] + (std::string)"\033[0m";
+                }
+            }
+        
+            for (std::string s:res) {
+                result += s;
+            }
+            std::cout << result << "\n";
+            
         }
     }
     
