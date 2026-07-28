@@ -4,6 +4,11 @@
 
 I asked claude to give me a list of project in C++ to refresh memories and handle how to code in that language without the help of generative AI.
 
+---
+Additionally, I'm trying to make a fully functional wordle and hosting it with my raspberry pi -> word guessing game
+---
+
+
 ## Tier 1 — Warm-up (30 min – 2h each)
 
 **1. Number/Word Guessing Game with stats tracking** (~30-45 min)
