@@ -12,6 +12,21 @@
 #include <ctime>
 #include <utility>
 
+/*
+
+GOAL = make a wordle like game work in a terminal
+
+1- randomly choose a word from a file containing only 5-letter words (extensive enough)
+2- ask for a word from user while stating clearly the rules
+3- very that the word given by the user is in the list
+4- colorate the letters: 
+    - green = letter is at the right place;
+    - yellow = letter is not at the right place;
+    - black/gray = letter is not in the word to find;
+5- print the result and goto 1- if game hasn't finished
+
+*/
+
 int main(int argc, char const *argv[]) {
 
     // initialize with a seed
