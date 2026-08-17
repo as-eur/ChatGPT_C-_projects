@@ -33,7 +33,7 @@ int main(int argc, char const *argv[]) {
     std::srand(static_cast<unsigned>(std::time(nullptr)));
 
     std::vector<std::string> dict;
-    std::ifstream input("./words");
+    std::ifstream input("./words"); // get the words from file "word"
 
     for (std::string line; std::getline(input, line); ) {
         if (line.length() == 5) {
@@ -41,36 +41,47 @@ int main(int argc, char const *argv[]) {
         }
     }
 
+
+    // fallback when file didn't exist/open or is empty
     if (dict.empty()) {
 	std::cout << "<ERROR> - The dictionary is empty";
 	return 0;
     }
 
+    // choose a 5-letter word
     std::string wordToBeGuessed = dict[rand()%dict.size()];
 
+
+    // initialisation
     std::cout << "Game is ready:\n";
 
-    for (int i = 0; i < 5; i++) {
+    // main game loop -- 6 guesses until solution is revealed
+    for (int i = 0; i < 6; i++) {
 
         std::string guess = "";
         std::cout << "_ _ _ _ _\n";
         bool isValid = false;
 
-        while (guess.size() != 5 && !isValid) {
-            std::cin >> guess;
+        // make sure that only valid words can be guessed
+        while (!isValid) {
+            std::getline(std::cin, guess); // auto flush of cin
 
             if (guess.size() != 5) {
                 std::cout << "Please make sure that you enter an existing 5-letter word: \n";
                 continue;
-            } else {
-                // we asume that dict is alphatically ordered
-                isValid = std::binary_search(dict.begin(), dict.end(), guess);
+            } 
+            isValid = dict.end() != std::find(dict.begin(), dict.end(), guess);
+            if (!isValid) {
+                std::cout << "That's not a word in the dictionary, try again: \n";                
             }
 	    }
 
+
         if (guess == wordToBeGuessed) {
-            std::cout << "Well done !\n";
-            break;
+            std::cout << "\nWell done !\n";
+            return 0;
+
+        
         } else {
 
             std::string result;
@@ -80,7 +91,7 @@ int main(int argc, char const *argv[]) {
             for (int j = 0; j < 5; j++) {
                 if (guess[j] == wordToBeGuessed[j]) {
                     matchedPos.push_back(j);
-                    res[i] = (std::string)"\033[1;32m" + guess[j] + (std::string)"\033[0m"; // review the casting if needed
+                    res[j] = (std::string)"\033[1;32m" + guess[j] + (std::string)"\033[0m";
                 }
                 else {
                     leftPos.push_back(j);
